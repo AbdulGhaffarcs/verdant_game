@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Verdant — A Cozy Garden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --moss:#3E5C3A;
+  --moss-dark:#2A4027;
+  --cream:#FDF6E9;
+  --marigold:#F2A65A;
+  --marigold-dark:#D98A3D;
+  --blush:#E8879A;
+  --lilac:#8B7EC8;
+  --crystal:#7DE3D3;
+  --soil:#7a5c46;
+  --soil-dark:#5c4433;
+  --glass: rgba(253,246,233,0.72);
+  --glass-border: rgba(255,255,255,0.55);
+}
+*{box-sizing:border-box;}
+html,body{
+  margin:0; padding:0; width:100%; height:100%; overflow:hidden;
+  font-family:'Quicksand', sans-serif;
+  color:var(--moss-dark);
+  -webkit-tap-highlight-color: transparent;
+  user-select:none;
+}
+#sky{
+  position:fixed; inset:0; z-index:0;
+  transition: background 0.6s linear;
+}
+#particles{
+  position:fixed; inset:0; z-index:1; pointer-events:none; width:100%; height:100%;
+}
+
+/* ---------- Intro ---------- */
+.intro-overlay{
+  position:fixed; inset:0; z-index:50;
+  display:flex; align-items:center; justify-content:center;
+  background: radial-gradient(ellipse at center, rgba(255,255,255,0.15), rgba(20,30,20,0.35));
+  backdrop-filter: blur(2px);
+  animation: fadeIn 0.6s ease;
+}
+.intro-overlay.hidden{ display:none; }
+.intro-content{
+  text-align:center;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  padding: 46px 56px;
+  box-shadow: 0 20px 60px rgba(40,30,10,0.25);
+  animation: floatUp 1s ease;
+}
+.intro-emoji{ width:64px; height:64px; margin:0 auto 4px; animation: gentleBounce 2.4s ease-in-out infinite; }
+.intro-emoji svg{ width:100%; height:100%; display:block; }
+.intro-content h1{
+  font-family:'Fraunces', serif; font-weight:600; font-size:44px; margin:8px 0 4px;
+  color: var(--moss-dark); letter-spacing:0.5px;
+}
+.intro-content p{ margin:0 0 22px; font-size:16px; color:var(--moss); opacity:0.85; }
+#startBtn{
+  font-family:'Quicksand',sans-serif; font-weight:700; font-size:16px;
+  background: linear-gradient(135deg, var(--marigold), var(--marigold-dark));
+  color:#fff; border:none; padding:14px 30px; border-radius:999px; cursor:pointer;
+  box-shadow: 0 8px 22px rgba(217,138,61,0.4);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+#startBtn:hover{ transform: translateY(-2px) scale(1.03); box-shadow:0 12px 28px rgba(217,138,61,0.5); }
+#startBtn:active{ transform: translateY(0) scale(0.98); }
+
+@keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+@keyframes floatUp{ from{opacity:0; transform:translateY(24px);} to{opacity:1; transform:translateY(0);} }
+@keyframes gentleBounce{ 0%,100%{transform:translateY(0) rotate(-3deg);} 50%{transform:translateY(-10px) rotate(3deg);} }
+
+/* ---------- App ---------- */
+#app{
+  position:fixed; inset:0; z-index:2;
+  display:flex; flex-direction:column;
+  padding: 14px 18px 18px;
+  opacity:1; transition: opacity 0.5s ease;
+}
+#app.hidden{ opacity:0; pointer-events:none; }
+
+.topbar{
+  display:flex; align-items:center; gap:14px;
+  background:var(--glass); border:1px solid var(--glass-border);
+  border-radius:18px; padding:10px 18px;
+  box-shadow: 0 6px 20px rgba(40,30,10,0.12);
+  backdrop-filter: blur(6px);
+}
+.brand{ font-family:'Fraunces',serif; font-weight:600; font-size:20px; display:flex; align-items:center; gap:6px; flex-direction:column; align-items:flex-start; line-height:1.15; }
+.brand .brand-top{ display:flex; align-items:center; gap:6px; }
+.brand .rank{ font-family:'Quicksand',sans-serif; font-weight:600; font-size:11px; color:var(--marigold-dark); opacity:0.85; }
+.stats{ display:flex; gap:16px; margin-left:auto; font-weight:700; font-size:15px; }
+.stat{ display:flex; align-items:center; gap:4px; }
+#muteBtn, #achieveBtn, #biomeBtn{
+  background:none; border:none; font-size:18px; cursor:pointer; padding:4px 6px; border-radius:10px;
+  transition: background 0.15s ease;
+}
+#muteBtn:hover, #achieveBtn:hover, #biomeBtn:hover{ background: rgba(0,0,0,0.06); }
+
+.achieve-panel{
+  position:fixed; top:66px; right:18px; z-index:58; width:280px; max-height:70vh; overflow-y:auto;
+  background: var(--glass); border:1px solid var(--glass-border); border-radius:16px;
+  padding:14px; box-shadow: 0 12px 32px rgba(40,30,10,0.25);
+  transform: translateY(-12px) scale(0.97); opacity:0; pointer-events:none;
+  transition: all 0.2s ease;
+}
+.achieve-panel.open{ transform:translateY(0) scale(1); opacity:1; pointer-events:auto; }
+.achieve-panel h3{ margin:0 0 8px; font-family:'Fraunces',serif; font-size:16px; }
+.achieve-item{ display:flex; align-items:center; gap:8px; padding:6px 4px; border-radius:8px; font-size:12.5px; }
+.achieve-item.locked{ opacity:0.4; }
+.achieve-item .aic{ font-size:18px; width:22px; text-align:center; }
+.achieve-item .adesc{ font-weight:600; }
+
+.quest-bar{
+  margin-top:10px; display:flex; align-items:center; gap:10px;
+  background:var(--glass); border:1px solid var(--glass-border);
+  border-radius:14px; padding:8px 16px; font-size:14px; font-weight:600;
+  box-shadow: 0 4px 14px rgba(40,30,10,0.1);
+}
+.quest-label{ color:var(--marigold-dark); white-space:nowrap; }
+#questDesc{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.quest-progress{
+  flex:1; height:8px; background:rgba(0,0,0,0.08); border-radius:999px; overflow:hidden; min-width:60px;
+}
+.quest-fill{
+  height:100%; width:0%; background: linear-gradient(90deg, var(--marigold), var(--blush));
+  transition: width 0.4s ease;
+}
+#questReward{ white-space:nowrap; color:var(--moss); opacity:0.75; font-size:13px; }
+
+.garden-wrap{
+  flex:1; display:flex; align-items:center; justify-content:center; min-height:0; padding: 12px 0;
+}
+.garden-grid{
+  display:grid;
+  grid-template-columns: repeat(6, minmax(38px, 68px));
+  grid-template-rows: repeat(6, minmax(38px, 68px));
+  gap: 8px;
+  background: linear-gradient(160deg, var(--soil), var(--soil-dark));
+  padding: 16px;
+  border-radius: 22px;
+  box-shadow: 0 18px 40px rgba(30,20,10,0.35), inset 0 2px 6px rgba(255,255,255,0.12);
+}
+.plot{
+  position:relative;
+  border-radius:14px;
+  background: linear-gradient(160deg, rgba(255,255,255,0.10), rgba(0,0,0,0.12));
+  display:flex; align-items:center; justify-content:center;
+  font-size: 30px;
+  cursor:pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.3s ease;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.25);
+}
+.plot:hover{ transform: translateY(-2px) scale(1.05); box-shadow: 0 6px 14px rgba(0,0,0,0.25); }
+.plot.cursor{ outline: 3px solid var(--marigold); outline-offset:2px; }
+.plot .sprite{
+  display:inline-block;
+  transform-origin:center bottom;
+}
+.plot .sprite svg{ width:1em; height:1em; display:block; }
+.plot.stage-seed .sprite{ font-size:16px; animation: pop 0.35s ease; }
+.plot.stage-sprout .sprite{ font-size:22px; animation: sway 3s ease-in-out infinite; }
+.plot.stage-bud .sprite{ font-size:26px; filter:brightness(0.96); animation: sway 3.4s ease-in-out infinite; }
+.plot.stage-bloom .sprite{ font-size:32px; animation: bloomPop 0.5s cubic-bezier(.34,1.56,.64,1), sway 4s ease-in-out infinite 0.5s; }
+.plot.stage-wilted .sprite{ font-size:26px; filter:grayscale(0.7) brightness(0.8); opacity:0.75; }
+.plot.stage-weed .sprite{ font-size:24px; animation: shake 2.6s ease-in-out infinite; }
+.plot.stage-locked{ cursor:default; background:linear-gradient(160deg, rgba(0,0,0,0.18), rgba(0,0,0,0.28)); }
+.plot.stage-locked:hover{ transform:none; box-shadow: inset 0 2px 4px rgba(0,0,0,0.25); }
+.plot.stage-locked .sprite{ font-size:18px; opacity:0.55; }
+.plot.radiant{ box-shadow: 0 0 0 2px rgba(242,166,90,0.6), 0 0 18px 4px rgba(242,166,90,0.55), inset 0 2px 4px rgba(0,0,0,0.2); }
+.plot.radiant .sprite{ animation: radiantPulse 0.9s ease-in-out infinite; }
+.plot.ready-glow::after{
+  content:''; position:absolute; inset:-4px; border-radius:16px;
+  box-shadow: 0 0 12px 2px rgba(255,255,255,0.35);
+  animation: readyPulse 1.6s ease-in-out infinite;
+  pointer-events:none;
+}
+
+@keyframes pop{ from{transform:scale(0.2); opacity:0;} to{transform:scale(1); opacity:1;} }
+@keyframes bloomPop{ 0%{transform:scale(0.3) rotate(-8deg);} 60%{transform:scale(1.2) rotate(4deg);} 100%{transform:scale(1) rotate(0);} }
+@keyframes sway{ 0%,100%{transform:rotate(-4deg);} 50%{transform:rotate(4deg);} }
+@keyframes shake{ 0%,100%{transform:translateX(0) rotate(0);} 25%{transform:translateX(-2px) rotate(-4deg);} 75%{transform:translateX(2px) rotate(4deg);} }
+@keyframes radiantPulse{ 0%,100%{transform:scale(1);} 50%{transform:scale(1.18);} }
+@keyframes readyPulse{ 0%,100%{opacity:0.3;} 50%{opacity:0.9;} }
+@keyframes harvestPopAnim{ 0%{transform:scale(1); opacity:1;} 60%{transform:scale(1.35); opacity:0.9;} 100%{transform:scale(0.2); opacity:0;} }
+.plot.harvest-pop .sprite{ animation: harvestPopAnim 0.22s ease forwards !important; }
+
+.toolbar{
+  margin-top:10px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  background:var(--glass); border:1px solid var(--glass-border);
+  border-radius:16px; padding:10px 14px;
+  box-shadow: 0 6px 18px rgba(40,30,10,0.12);
+}
+.seed-buttons{ display:flex; gap:8px; flex-wrap:wrap; }
+.seed-btn{
+  font-family:'Quicksand',sans-serif; font-weight:700; font-size:13px;
+  border:2px solid transparent; background:rgba(255,255,255,0.5);
+  border-radius:14px; padding:7px 12px; cursor:pointer; display:flex; align-items:center; gap:6px;
+  transition: all 0.15s ease; color:var(--moss-dark);
+}
+.seed-btn .ic{ display:inline-flex; width:20px; height:20px; }
+.seed-btn .ic svg{ width:100%; height:100%; display:block; }
+.seed-btn.selected{ border-color: var(--marigold); background:rgba(242,166,90,0.22); transform:translateY(-1px); }
+.seed-btn.locked{ opacity:0.6; }
+.seed-btn:hover{ transform:translateY(-1px); }
+.seed-btn .cost{ font-size:11px; opacity:0.7; }
+.booster-btn{
+  font-family:'Quicksand',sans-serif; font-weight:700; font-size:13px;
+  background: linear-gradient(135deg, var(--lilac), #a89ade);
+  color:#fff; border:none; border-radius:14px; padding:8px 14px; cursor:pointer;
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+.booster-btn:disabled{ opacity:0.45; cursor:default; }
+.booster-btn:not(:disabled):hover{ transform:translateY(-1px); }
+.hint{ margin-left:auto; font-size:12px; opacity:0.65; max-width:280px; text-align:right; }
+.expand-btn{
+  font-family:'Quicksand',sans-serif; font-weight:700; font-size:13px;
+  background: linear-gradient(135deg, #6fa77a, var(--moss));
+  color:#fff; border:none; border-radius:14px; padding:8px 14px; cursor:pointer;
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+.expand-btn:disabled{ opacity:0.45; cursor:default; }
+.expand-btn:not(:disabled):hover{ transform:translateY(-1px); }
+
+.shooting-star{
+  position:fixed; z-index:40; font-size:26px; cursor:pointer; pointer-events:auto;
+  filter: drop-shadow(0 0 8px rgba(255,244,180,0.9));
+  transition: left 2.2s linear, top 2.2s linear;
+}
+
+#sky.raining{ filter:saturate(0.75) brightness(0.9); }
+
+/* ---------- Twilight Biome (cosmetic reskin) ---------- */
+body.biome-twilight{ --soil:#4a3f7a; --soil-dark:#241d4a; --glass: rgba(232,226,255,0.72); --glass-border: rgba(200,190,255,0.5); }
+body.biome-twilight .garden-grid{ box-shadow: 0 18px 44px rgba(20,10,50,0.5), inset 0 2px 6px rgba(200,180,255,0.18); }
+body.biome-twilight .plot{ box-shadow: inset 0 2px 4px rgba(10,5,30,0.35), 0 0 8px rgba(150,120,255,0.18); }
+body.biome-twilight .plot.ready-glow::after{ box-shadow: 0 0 14px 3px rgba(180,150,255,0.5); }
+
+#toastContainer{
+  position:fixed; top:70px; right:18px; z-index:60; display:flex; flex-direction:column; gap:8px; align-items:flex-end;
+}
+.toast{
+  background: var(--glass); border:1px solid var(--glass-border);
+  border-radius:12px; padding:9px 16px; font-weight:700; font-size:13px;
+  box-shadow: 0 6px 16px rgba(40,30,10,0.15);
+  animation: toastIn 0.35s ease, toastOut 0.4s ease 2.6s forwards;
+}
+@keyframes toastIn{ from{opacity:0; transform:translateX(20px);} to{opacity:1; transform:translateX(0);} }
+@keyframes toastOut{ from{opacity:1;} to{opacity:0; transform:translateY(-6px);} }
+
+.popup{
+  position:fixed; z-index:55; font-weight:800; font-size:15px; pointer-events:none;
+  color: var(--marigold-dark); text-shadow: 0 1px 3px rgba(255,255,255,0.8);
+  animation: popupFloat 1.1s ease forwards;
+}
+@keyframes popupFloat{ from{opacity:1; transform:translateY(0);} to{opacity:0; transform:translateY(-46px);} }
+
+@media (max-width: 600px){
+  .garden-grid{ grid-template-columns: repeat(6, minmax(32px, 48px)); grid-template-rows: repeat(6, minmax(32px,48px)); gap:5px; padding:8px; }
+  .plot{ font-size:18px; border-radius:9px; }
+  .hint{ display:none; }
+  .intro-content{ padding:32px 30px; }
+  .intro-content h1{ font-size:34px; }
+  .achieve-panel{ width:230px; right:10px; }
+  .topbar{ flex-wrap:wrap; gap:8px; padding:8px 12px; }
+  .stats{ font-size:13px; gap:10px; }
+  .brand{ font-size:16px; }
+  .quest-bar{ font-size:12px; padding:6px 12px; flex-wrap:wrap; }
+  .toolbar{ padding:8px 10px; }
+  .seed-btn{ font-size:11px; padding:6px 9px; }
+}
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration: 0.001s !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="sky"></div>
+<canvas id="particles"></canvas>
+
+<div id="intro" class="intro-overlay">
+  <div class="intro-content">
+    <div class="intro-emoji" id="introIcon"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="55" rx="12" ry="16" fill="rgb(168,124,74)" stroke="rgb(120,86,48)" stroke-width="2"/><ellipse cx="46" cy="48" rx="4" ry="6" fill="rgb(200,164,120)" opacity="0.7"/></svg></div>
+    <h1>Verdant</h1>
+    <p>A tiny garden, waiting to grow.</p>
+    <button id="startBtn">Begin Tending →</button>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-top">🌿 <span>Verdant</span></div>
+      <div class="rank" id="rankVal">Seedling Tender</div>
+    </div>
+    <div class="stats">
+      <div class="stat">✨ <span id="pointsVal">0</span></div>
+      <div class="stat"><span id="dayIcon">☀️</span> Day <span id="dayVal">1</span></div>
+    </div>
+    <button id="achieveBtn" title="Achievements">🏆</button>
+    <button id="biomeBtn" title="Toggle Twilight Biome" style="display:none">🌌</button>
+    <button id="muteBtn" title="Toggle sound">🔊</button>
+  </header>
+
+  <div id="achievePanel" class="achieve-panel">
+    <h3>🏆 Achievements</h3>
+    <div id="achieveList"></div>
+  </div>
+
+  <div class="quest-bar">
+    <span class="quest-label">Quest</span>
+    <span id="questDesc">—</span>
+    <div class="quest-progress"><div id="questFill" class="quest-fill"></div></div>
+    <span id="questReward"></span>
+  </div>
+
+  <main class="garden-wrap">
+    <div id="gardenGrid" class="garden-grid"></div>
+  </main>
+
+  <footer class="toolbar">
+    <div id="seedButtons" class="seed-buttons"></div>
+    <button id="sunRayBtn" class="booster-btn">☀️ Sun Ray <span id="sunRayCost">(15)</span></button>
+    <button id="expandBtn" class="expand-btn">🌱 Expand Garden <span id="expandCost">(50)</span></button>
+    <div class="hint">Click a seed, then a plot to plant · click blooms to harvest · arrow keys + Enter also work</div>
+  </footer>
+</div>
+
+<div id="toastContainer"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============ CONFIG ============ */
+const COLS = 6, ROWS = 6, TOTAL = COLS*ROWS;
+const START_ROWS = 4;         // rows unlocked at game start
+const EXPAND_COSTS = [50, 150]; // cost to unlock row 5, then row 6
+const WILT_TIME = 42;        // seconds a bloom lasts before wilting
+const WILT_CLEAR_TIME = 18;  // seconds after wilting before auto-clear
+const CYCLE_DURATION = 55;   // seconds per full day/night cycle
+const MAX_WEEDS = 3;
+
+const RANKS = [
+  { min:0, name:'Seedling Tender' },
+  { min:80, name:'Garden Keeper' },
+  { min:220, name:'Bloom Whisperer' },
+  { min:500, name:'Verdant Sage' },
+  { min:1000, name:'Legendary Gardener' }
+];
+const TWILIGHT_UNLOCK_THRESHOLD = 500; // lifetime points to unlock the Twilight Biome
+
+const ACHIEVEMENTS = [
+  { id:'firstBloom', icon:'🌼', desc:'Harvest your first bloom', check:s=>(s.stats.harvested||0)>=1 },
+  { id:'firstCascade', icon:'✨', desc:'Trigger a Cascade', check:s=>(s.stats.cascades||0)>=1 },
+  { id:'greenThumb', icon:'🌿', desc:'Harvest 25 blooms', check:s=>(s.stats.harvested||0)>=25 },
+  { id:'masterGardener', icon:'🌻', desc:'Harvest 75 blooms', check:s=>(s.stats.harvested||0)>=75 },
+  { id:'nightOwl', icon:'🌙', desc:'Bloom a Moonflower', check:s=>(s.stats.moonflowerBloomed||0)>=1 },
+  { id:'sunChaser', icon:'🔥', desc:'Bloom an Ember Blossom', check:s=>(s.stats.emberblossomBloomed||0)>=1 },
+  { id:'frostTouched', icon:'❄️', desc:'Bloom a Frost Lily', check:s=>(s.stats.frostlilyBloomed||0)>=1 },
+  { id:'crystalCollector', icon:'💠', desc:'Bloom a Crystal Bloom', check:s=>(s.stats.crystalBloomed||0)>=1 },
+  { id:'fullCollection', icon:'🎉', desc:'Unlock every seed type', check:s=>s.unlocked.rose && s.unlocked.emberblossom && s.unlocked.moonflower && s.unlocked.frostlily && s.unlocked.crystal },
+  { id:'roomToGrow', icon:'🏡', desc:'Fully expand your garden', check:s=>s.gardenRows>=6 },
+  { id:'comboMaster', icon:'💥', desc:'Reach a x2.5 harvest combo', check:s=>(s.stats.maxStreak||0)>=11 },
+  { id:'weedWhacker', icon:'🧹', desc:'Clear 10 weeds', check:s=>(s.stats.weedsCleared||0)>=10 },
+  { id:'stargazer', icon:'⭐', desc:'Catch a shooting star', check:s=>(s.stats.starsClicked||0)>=1 },
+  { id:'rainDancer', icon:'🌧️', desc:'Experience 3 rain showers', check:s=>(s.stats.rainEvents||0)>=3 },
+  { id:'weekInBloom', icon:'📅', desc:'Reach Day 7', check:s=>s.day>=7 },
+  { id:'twilightFound', icon:'🌌', desc:'Unlock the Twilight Biome', check:s=>s.biomeUnlocked },
+  { id:'legendary', icon:'👑', desc:'Reach Legendary Gardener rank', check:s=>s.lifetimePoints>=1000 }
+];
+
+const PLANT_TYPES = {
+  sunflower:    { name:'Sunflower',      emoji:'🌻', cost:0,   points:10, color:'242,166,90',  growth:[4,4,5], svg:()=>makeSunflower() },
+  rose:         { name:'Rose',           emoji:'🌹', cost:30,  points:18, color:'232,135,154', growth:[5,5,6], svg:()=>makeRose() },
+  emberblossom: { name:'Ember Blossom',  emoji:'🌺', cost:55,  points:16, color:'240,120,70',  growth:[4,4,5], dayBonus:true, svg:()=>makeEmber() },
+  moonflower:   { name:'Moonflower',     emoji:'🌸', cost:80,  points:28, color:'139,126,200', growth:[6,6,7], nightBonus:true, svg:()=>makeMoonflower() },
+  frostlily:    { name:'Frost Lily',     emoji:'🪷', cost:170, points:34, color:'140,210,235', growth:[6,6,8], rainBonus:true, svg:()=>makeFrostLily() },
+  crystal:      { name:'Crystal Bloom',  emoji:'💠', cost:280, points:50, color:'125,227,211', growth:[7,7,9], svg:()=>makeCrystal() }
+};
+const SEED_ORDER = ['sunflower','rose','emberblossom','moonflower','frostlily','crystal'];
+
+/* ============ HAND-DRAWN SVG ILLUSTRATIONS ============
+   Every plant, at every growth stage, is rendered as a small hand-tuned SVG
+   instead of an emoji glyph. Petals use an asymmetric bezier "petalD" shape
+   (slightly uneven either side) rather than perfect symmetry, for an organic,
+   illustrated feel. Shapes are deterministic (no per-frame randomness) so
+   they don't flicker between renders. */
+
+function petalD(cx, cy, angleDeg, length, width, curl){
+  const rad = angleDeg*Math.PI/180;
+  const tipX = cx + Math.cos(rad)*length, tipY = cy + Math.sin(rad)*length;
+  const perpX = Math.cos(rad+Math.PI/2), perpY = Math.sin(rad+Math.PI/2);
+  const midX = cx + Math.cos(rad)*length*0.52, midY = cy + Math.sin(rad)*length*0.52;
+  const w1 = width*(1+curl), w2 = width*(1-curl);
+  const c1x = midX + perpX*w1, c1y = midY + perpY*w1;
+  const c2x = midX - perpX*w2, c2y = midY - perpY*w2;
+  return `M${cx.toFixed(1)},${cy.toFixed(1)} Q${c1x.toFixed(1)},${c1y.toFixed(1)} ${tipX.toFixed(1)},${tipY.toFixed(1)} Q${c2x.toFixed(1)},${c2y.toFixed(1)} ${cx.toFixed(1)},${cy.toFixed(1)} Z`;
+}
+function svgWrap(inner){ return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`; }
+
+function makeSunflower(){
+  let petals='';
+  const n=14;
+  for(let i=0;i<n;i++){
+    const angle=(360/n)*i;
+    const curl=(i%2===0)?0.16:-0.16;
+    petals += `<path d="${petalD(50,50,angle,32,7,curl)}" fill="rgb(247,183,74)" stroke="rgb(199,132,42)" stroke-width="1.2"/>`;
+  }
+  let seeds='';
+  const sN=22;
+  for(let i=0;i<sN;i++){
+    const a=i*137.5*Math.PI/180; // golden-angle spiral, classic sunflower seed packing
+    const r=1.6*Math.sqrt(i);
+    const x=50+Math.cos(a)*r, y=50+Math.sin(a)*r;
+    seeds += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1" fill="rgb(122,76,32)"/>`;
+  }
+  return svgWrap(`${petals}<circle cx="50" cy="50" r="15" fill="rgb(146,92,42)" stroke="rgb(110,68,30)" stroke-width="1.5"/>${seeds}`);
+}
+function makeRose(){
+  let outer='';
+  for(let i=0;i<6;i++){
+    const angle=(360/6)*i+15;
+    outer += `<path d="${petalD(50,55,angle,25,11,0.18)}" fill="rgb(232,135,154)" stroke="rgb(190,95,115)" stroke-width="1.1"/>`;
+  }
+  let inner='';
+  for(let i=0;i<5;i++){
+    const angle=(360/5)*i-10;
+    inner += `<path d="${petalD(50,52,angle,16,8,0.15)}" fill="rgb(240,160,178)" stroke="rgb(200,110,130)" stroke-width="1"/>`;
+  }
+  const swirl = `<path d="M50,52 C46,48 46,44 50,42 C54,44 54,48 50,52 Z" fill="rgb(220,120,140)" stroke="rgb(190,95,115)" stroke-width="0.8"/>`;
+  return svgWrap(outer+inner+swirl);
+}
+function makeEmber(){
+  let petals='';
+  for(let i=0;i<8;i++){
+    const angle=(360/8)*i;
+    petals += `<path d="${petalD(50,50,angle,30,5,0.05)}" fill="rgb(240,120,70)" stroke="rgb(190,80,40)" stroke-width="1"/>`;
+  }
+  return svgWrap(`<defs><radialGradient id="emberGlow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="rgb(255,210,120)"/><stop offset="100%" stop-color="rgb(240,120,70)"/>
+    </radialGradient></defs>${petals}<circle cx="50" cy="50" r="11" fill="url(#emberGlow)" stroke="rgb(200,90,40)" stroke-width="1"/>`);
+}
+function makeMoonflower(){
+  let petals='';
+  for(let i=0;i<6;i++){
+    const angle=(360/6)*i;
+    petals += `<path d="${petalD(50,50,angle,28,9,0.1)}" fill="rgb(200,188,240)" stroke="rgb(150,135,205)" stroke-width="1"/>`;
+  }
+  return svgWrap(`<defs><radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="rgb(250,248,255)"/><stop offset="100%" stop-color="rgb(200,188,240)"/>
+    </radialGradient></defs>${petals}<circle cx="50" cy="50" r="10" fill="url(#moonGlow)" stroke="rgb(160,145,210)" stroke-width="1"/>`);
+}
+function makeFrostLily(){
+  let petals='';
+  for(let i=0;i<6;i++){
+    const angle=(360/6)*i+30;
+    petals += `<path d="${petalD(50,52,angle,33,6,-0.1)}" fill="rgb(180,225,240)" stroke="rgb(120,180,205)" stroke-width="1"/>`;
+  }
+  let crystals='';
+  for(let i=0;i<6;i++){
+    const a=(360/6)*i*Math.PI/180;
+    const x1=50+Math.cos(a)*6, y1=50+Math.sin(a)*6, x2=50+Math.cos(a)*13, y2=50+Math.sin(a)*13;
+    crystals += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgb(230,250,255)" stroke-width="1"/>`;
+  }
+  return svgWrap(`${petals}<circle cx="50" cy="50" r="9" fill="rgb(220,245,250)" stroke="rgb(150,205,225)" stroke-width="1"/>${crystals}`);
+}
+function makeCrystal(){
+  function gemPts(cx,cy,r,rot){
+    const p=[];
+    for(let i=0;i<6;i++){ const a=(rot+i*60)*Math.PI/180; p.push(`${(cx+Math.cos(a)*r).toFixed(1)},${(cy+Math.sin(a)*r).toFixed(1)}`); }
+    return p.join(' ');
+  }
+  let small='';
+  [[28,60,8,10],[72,60,8,50],[28,34,7,25],[72,34,7,-15]].forEach(([x,y,r,rot])=>{
+    small += `<polygon points="${gemPts(x,y,r,rot)}" fill="rgb(150,235,222)" stroke="rgb(90,180,168)" stroke-width="1"/>`;
+  });
+  const facets = `<line x1="50" y1="28" x2="50" y2="68" stroke="rgba(255,255,255,0.5)" stroke-width="1"/>
+    <line x1="32" y1="38" x2="68" y2="58" stroke="rgba(255,255,255,0.35)" stroke-width="1"/>
+    <line x1="32" y1="58" x2="68" y2="38" stroke="rgba(255,255,255,0.35)" stroke-width="1"/>`;
+  return svgWrap(`${small}<polygon points="${gemPts(50,48,20,0)}" fill="rgb(125,227,211)" stroke="rgb(80,170,158)" stroke-width="1.4"/>${facets}`);
+}
+
+const SEED_SVG = svgWrap(`<ellipse cx="50" cy="55" rx="12" ry="16" fill="rgb(168,124,74)" stroke="rgb(120,86,48)" stroke-width="2"/><ellipse cx="46" cy="48" rx="4" ry="6" fill="rgb(200,164,120)" opacity="0.7"/>`);
+const SPROUT_SVG = svgWrap(`<path d="M50,85 Q48,60 50,40" fill="none" stroke="rgb(90,150,80)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M50,55 Q30,50 28,35 Q45,38 50,55 Z" fill="rgb(120,180,95)" stroke="rgb(85,140,70)" stroke-width="1.5"/>
+  <path d="M50,60 Q70,54 74,38 Q56,42 50,60 Z" fill="rgb(135,195,105)" stroke="rgb(85,140,70)" stroke-width="1.5"/>`);
+const WEED_SVG = svgWrap(`<path d="M50,85 Q46,65 50,50" fill="none" stroke="rgb(150,130,70)" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M50,85 Q56,68 60,52" fill="none" stroke="rgb(140,120,64)" stroke-width="2" stroke-linecap="round"/>
+  <path d="M50,60 Q34,55 30,40 Q44,44 50,60 Z" fill="rgb(150,140,80)" stroke="rgb(110,100,55)" stroke-width="1.2"/>
+  <path d="M50,55 Q66,50 70,36 Q56,40 50,55 Z" fill="rgb(160,150,85)" stroke="rgb(110,100,55)" stroke-width="1.2"/>
+  <path d="M50,50 Q42,32 46,20 Q54,32 50,50 Z" fill="rgb(140,155,90)" stroke="rgb(100,110,58)" stroke-width="1.2"/>`);
+const LOCK_SVG = svgWrap(`<rect x="28" y="46" width="44" height="34" rx="6" fill="rgb(90,80,110)" stroke="rgb(60,52,78)" stroke-width="2"/>
+  <path d="M36,46 V34 a14,14 0 0 1 28,0 V46" fill="none" stroke="rgb(70,60,90)" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="50" cy="60" r="5" fill="rgb(60,52,78)"/><rect x="47" y="60" width="6" height="12" rx="2" fill="rgb(60,52,78)"/>`);
+const STAR_SVG_SMALL = `<svg viewBox="0 0 40 40" width="30" height="30" xmlns="http://www.w3.org/2000/svg"><polygon points="20,2 24,16 38,16 26,25 30,39 20,30 10,39 14,25 2,16 16,16" fill="rgb(255,244,180)" stroke="rgb(230,210,140)" stroke-width="1"/></svg>`;
+
+function makeBud(colorRGB){
+  return svgWrap(`<path d="M50,80 Q48,60 50,45" fill="none" stroke="rgb(90,150,80)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M50,58 Q38,56 36,46 Q46,47 50,58 Z" fill="rgb(110,170,90)" stroke="rgb(80,135,68)" stroke-width="1.2"/>
+    <path d="M50,60 Q62,58 64,48 Q54,49 50,60 Z" fill="rgb(120,180,98)" stroke="rgb(80,135,68)" stroke-width="1.2"/>
+    <ellipse cx="50" cy="38" rx="13" ry="17" fill="rgb(${colorRGB})" stroke="rgba(0,0,0,0.25)" stroke-width="1.3"/>`);
+}
+
+const QUESTS = [
+  { id:'bloom3sun', desc:'Bloom 3 Sunflowers', target:3, get:s=>s.sunflowerBloomed||0, reward:20 },
+  { id:'firstcascade', desc:'Trigger your first Cascade', target:1, get:s=>s.cascades||0, reward:35 },
+  { id:'clearweeds', desc:'Clear 3 weeds', target:3, get:s=>s.weedsCleared||0, reward:18 },
+  { id:'harvest8', desc:'Harvest 8 blooms total', target:8, get:s=>s.harvested||0, reward:25 },
+  { id:'unlockrose', desc:'Unlock the Rose seed', target:1, get:s=>state.unlocked.rose?1:0, reward:15 },
+  { id:'reachday3', desc:'Reach Day 3', target:3, get:()=>state.day, reward:40 },
+  { id:'cascade3', desc:'Trigger 3 Cascades', target:3, get:s=>s.cascades||0, reward:50 },
+  { id:'unlockmoon', desc:'Unlock the Moonflower', target:1, get:s=>state.unlocked.moonflower?1:0, reward:30 },
+  { id:'unlockember', desc:'Unlock the Ember Blossom', target:1, get:s=>state.unlocked.emberblossom?1:0, reward:20 },
+  { id:'unlockfrost', desc:'Unlock the Frost Lily', target:1, get:s=>state.unlocked.frostlily?1:0, reward:45 },
+  { id:'harvest20', desc:'Harvest 20 blooms total', target:20, get:s=>s.harvested||0, reward:60 },
+  { id:'expandfull', desc:'Fully expand your garden', target:1, get:()=>state.gardenRows>=6?1:0, reward:50 },
+  { id:'bloomember3', desc:'Bloom 3 Ember Blossoms', target:3, get:s=>s.emberblossomBloomed||0, reward:28 },
+  { id:'bloomfrost2', desc:'Bloom 2 Frost Lilies', target:2, get:s=>s.frostlilyBloomed||0, reward:45 },
+  { id:'reachday10', desc:'Reach Day 10', target:10, get:()=>state.day, reward:80 },
+];
+
+/* ============ STATE ============ */
+let plots = Array.from({length:TOTAL}, ()=>({type:null, stage:'empty', timer:0, radiant:false, cascadeTimer:0, cascaded:false}));
+let state = {
+  points: 0,
+  lifetimePoints: 0,
+  day: 1,
+  elapsed: 0,
+  selectedSeed: 'sunflower',
+  unlocked: { sunflower:true, rose:false, emberblossom:false, moonflower:false, frostlily:false, crystal:false },
+  cursor: 0,
+  muted: false,
+  questIndex: 0,
+  sunRayCooldown: 0,
+  gardenRows: START_ROWS,
+  comboCount: 0,
+  lastHarvestTs: -99,
+  rainActive: false,
+  rainTimer: 70 + Math.random()*50,
+  rainRemain: 0,
+  starTimer: 40 + Math.random()*40,
+  achievements: {},
+  stats: {},
+  started: false,
+  biomeUnlocked: false,
+  biome: 'meadow'
+};
+
+/* ============ AUDIO ============ */
+let audioCtx = null;
+function ensureAudio(){ if(!audioCtx){ try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } }
+function playTone(freq, dur, type, vol, delay){
+  if(state.muted || !audioCtx) return;
+  const t0 = audioCtx.currentTime + (delay||0);
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type||'sine';
+  osc.frequency.setValueAtTime(freq, t0);
+  gain.gain.setValueAtTime(0, t0);
+  gain.gain.linearRampToValueAtTime(vol||0.15, t0+0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001, t0+dur);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(t0); osc.stop(t0+dur+0.05);
+}
+function playSound(name){
+  ensureAudio();
+  if(name==='plant') playTone(520,0.18,'sine',0.12);
+  else if(name==='grow') { playTone(660,0.12,'triangle',0.08); }
+  else if(name==='bloom'){ playTone(784,0.2,'sine',0.14); playTone(988,0.22,'sine',0.1,0.08); }
+  else if(name==='harvest'){ playTone(880,0.14,'triangle',0.13); playTone(1174,0.16,'triangle',0.1,0.06); }
+  else if(name==='cascade'){ [523,659,784,1046].forEach((f,i)=>playTone(f,0.3,'sine',0.14,i*0.07)); }
+  else if(name==='weed'){ playTone(220,0.12,'square',0.06); }
+  else if(name==='quest'){ [660,880,1108].forEach((f,i)=>playTone(f,0.25,'sine',0.13,i*0.09)); }
+  else if(name==='error'){ playTone(160,0.15,'square',0.08); }
+  else if(name==='achievement'){ [523,659,784,988,1318].forEach((f,i)=>playTone(f,0.28,'triangle',0.13,i*0.06)); }
+  else if(name==='star'){ [988,1318,1568].forEach((f,i)=>playTone(f,0.3,'sine',0.15,i*0.08)); }
+}
+
+/* ============ DOM refs ============ */
+const gridEl = document.getElementById('gardenGrid');
+const pointsEl = document.getElementById('pointsVal');
+const dayEl = document.getElementById('dayVal');
+const dayIconEl = document.getElementById('dayIcon');
+const seedButtonsEl = document.getElementById('seedButtons');
+const sunRayBtn = document.getElementById('sunRayBtn');
+const sunRayCostEl = document.getElementById('sunRayCost');
+const questDescEl = document.getElementById('questDesc');
+const questFillEl = document.getElementById('questFill');
+const questRewardEl = document.getElementById('questReward');
+const toastContainer = document.getElementById('toastContainer');
+const skyEl = document.getElementById('sky');
+const muteBtn = document.getElementById('muteBtn');
+const achieveBtn = document.getElementById('achieveBtn');
+const achievePanel = document.getElementById('achievePanel');
+const achieveListEl = document.getElementById('achieveList');
+const rankVal = document.getElementById('rankVal');
+const expandBtn = document.getElementById('expandBtn');
+const expandCostEl = document.getElementById('expandCost');
+const biomeBtn = document.getElementById('biomeBtn');
+
+/* ============ BUILD GRID ============ */
+const plotEls = [];
+for(let i=0;i<TOTAL;i++){
+  const div = document.createElement('div');
+  div.className = 'plot stage-empty';
+  div.dataset.index = i;
+  const sprite = document.createElement('span');
+  sprite.className = 'sprite';
+  div.appendChild(sprite);
+  div.addEventListener('click', ()=>{ ensureAudio(); handlePlotClick(i); });
+  gridEl.appendChild(div);
+  plotEls.push(div);
+}
+
+/* Seed toolbar */
+function renderSeedButtons(){
+  seedButtonsEl.innerHTML = '';
+  SEED_ORDER.forEach(key=>{
+    const t = PLANT_TYPES[key];
+    const unlocked = state.unlocked[key];
+    const btn = document.createElement('button');
+    btn.className = 'seed-btn' + (state.selectedSeed===key?' selected':'') + (!unlocked?' locked':'');
+    btn.innerHTML = `<span class="ic">${t.svg()}</span><span>${t.name}</span>` + (!unlocked?`<span class="cost">(${t.cost}✨)</span>`:'');
+    btn.addEventListener('click', ()=>{ ensureAudio(); selectOrUnlockSeed(key); });
+    seedButtonsEl.appendChild(btn);
+  });
+}
+function selectOrUnlockSeed(key){
+  if(state.unlocked[key]){
+    state.selectedSeed = key;
+    renderSeedButtons();
+  } else {
+    const cost = PLANT_TYPES[key].cost;
+    if(state.points >= cost){
+      state.points -= cost;
+      state.unlocked[key] = true;
+      state.selectedSeed = key;
+      showToast(`🔓 Unlocked ${PLANT_TYPES[key].name}!`);
+      playSound('quest');
+      renderSeedButtons();
+      updatePoints();
+      checkAchievements();
+    } else {
+      showToast(`Need ${cost - state.points} more ✨ to unlock ${PLANT_TYPES[key].name}`);
+      playSound('error');
+    }
+  }
+}
+
+/* ============ HELPERS ============ */
+function idxRC(i){ return { r: Math.floor(i/COLS), c: i%COLS }; }
+function rcIdx(r,c){ return r*COLS + c; }
+function neighbors(i){
+  const {r,c} = idxRC(i);
+  const list = [];
+  if(r>0) list.push(rcIdx(r-1,c));
+  if(r<ROWS-1) list.push(rcIdx(r+1,c));
+  if(c>0) list.push(rcIdx(r,c-1));
+  if(c<COLS-1) list.push(rcIdx(r,c+1));
+  return list;
+}
+function addPoints(n){
+  state.points += n;
+  if(n>0){ state.lifetimePoints += n; updateRank(); }
+  updatePoints();
+}
+function updatePoints(){
+  pointsEl.textContent = Math.floor(state.points);
+  sunRayCostEl.textContent = `(15)`;
+  sunRayBtn.disabled = state.points < 15 || state.sunRayCooldown > 0;
+  if(state.gardenRows < ROWS){
+    const cost = EXPAND_COSTS[state.gardenRows - START_ROWS];
+    expandCostEl.textContent = `(${cost})`;
+    expandBtn.disabled = state.points < cost;
+  } else {
+    expandBtn.disabled = true;
+    expandBtn.textContent = '🌳 Garden Fully Grown';
+  }
+}
+function updateRank(){
+  let rank = RANKS[0].name;
+  for(const r of RANKS){ if(state.lifetimePoints >= r.min) rank = r.name; }
+  rankVal.textContent = rank;
+  if(!state.biomeUnlocked && state.lifetimePoints >= TWILIGHT_UNLOCK_THRESHOLD){
+    state.biomeUnlocked = true;
+    biomeBtn.style.display = 'inline-block';
+    showToast('🌌 Twilight Biome unlocked! Toggle it up top.');
+    playSound('achievement');
+    checkAchievements();
+  }
+}
+
+/* ============ ACHIEVEMENTS ============ */
+function checkAchievements(){
+  let any = false;
+  ACHIEVEMENTS.forEach(a=>{
+    if(!state.achievements[a.id] && a.check(state)){
+      state.achievements[a.id] = true;
+      any = true;
+      showToast(`🏆 Achievement: ${a.desc}`);
+      playSound('achievement');
+    }
+  });
+  if(any) renderAchievements();
+}
+function renderAchievements(){
+  achieveListEl.innerHTML = '';
+  ACHIEVEMENTS.forEach(a=>{
+    const unlocked = !!state.achievements[a.id];
+    const row = document.createElement('div');
+    row.className = 'achieve-item' + (unlocked?'':' locked');
+    row.innerHTML = `<span class="aic">${unlocked?a.icon:'❔'}</span><span class="adesc">${a.desc}</span>`;
+    achieveListEl.appendChild(row);
+  });
+}
+achieveBtn.addEventListener('click', ()=>{ achievePanel.classList.toggle('open'); });
+function incStat(key, n){ state.stats[key] = (state.stats[key]||0) + (n||1); }
+function showToast(msg){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  toastContainer.appendChild(t);
+  setTimeout(()=>t.remove(), 3200);
+}
+function popupAt(el, text, color){
+  const rect = el.getBoundingClientRect();
+  const p = document.createElement('div');
+  p.className = 'popup';
+  p.textContent = text;
+  p.style.left = (rect.left + rect.width/2 - 14) + 'px';
+  p.style.top = (rect.top - 4) + 'px';
+  if(color) p.style.color = color;
+  document.body.appendChild(p);
+  setTimeout(()=>p.remove(), 1150);
+}
+
+/* ============ PLOT RENDERING ============ */
+function renderPlot(i){
+  const p = plots[i];
+  const el = plotEls[i];
+  el.className = 'plot stage-' + p.stage;
+  if(p.radiant) el.classList.add('radiant');
+  if(p.stage==='bloom' && !p.radiant) el.classList.add('ready-glow');
+  if(p.stage==='wilted') el.classList.add('ready-glow');
+  if(state.cursor===i) el.classList.add('cursor');
+  if(p.harvesting) el.classList.add('harvest-pop');
+  const sprite = el.querySelector('.sprite');
+  if(p.stage==='empty') sprite.innerHTML = '';
+  else if(p.stage==='weed') sprite.innerHTML = WEED_SVG;
+  else if(p.stage==='locked') sprite.innerHTML = LOCK_SVG;
+  else if(p.stage==='seed') sprite.innerHTML = SEED_SVG;
+  else if(p.stage==='sprout') sprite.innerHTML = SPROUT_SVG;
+  else if(p.stage==='bud') sprite.innerHTML = makeBud(PLANT_TYPES[p.type].color);
+  else if(p.stage==='bloom') sprite.innerHTML = PLANT_TYPES[p.type].svg();
+  else if(p.stage==='wilted') sprite.innerHTML = PLANT_TYPES[p.type].svg();
+}
+function renderAllPlots(){ for(let i=0;i<TOTAL;i++) renderPlot(i); }
+
+/* ============ GAME ACTIONS ============ */
+function plantAt(i){
+  const p = plots[i];
+  if(p.stage!=='empty') return false;
+  const key = state.selectedSeed;
+  if(!state.unlocked[key]) return false;
+  plots[i] = { type:key, stage:'seed', timer:0, radiant:false, cascadeTimer:0, cascaded:false };
+  renderPlot(i);
+  playSound('plant');
+  spawnBurst(i, PLANT_TYPES[key].color, 6, 0.7);
+  return true;
+}
+function harvestAt(i, bonus){
+  const p = plots[i];
+  if(p.harvesting) return;
+  if(p.stage!=='bloom' && p.stage!=='wilted') return;
+  let pts = 0;
+  let comboMult = 1;
+  if(p.stage==='wilted'){
+    pts = 3;
+    playSound('harvest');
+  } else {
+    const base = PLANT_TYPES[p.type].points;
+    pts = bonus ? Math.round(base*1.6) : base;
+    incStat('harvested',1);
+    incStat(p.type+'Bloomed',1);
+
+    // combo streak (manual harvests build a streak; auto-cascade harvests don't reset it)
+    const now = state.elapsed;
+    if(!bonus){
+      if(now - state.lastHarvestTs < 3.0){ state.comboCount++; } else { state.comboCount = 1; }
+      state.lastHarvestTs = now;
+      state.stats.maxStreak = Math.max(state.stats.maxStreak||0, state.comboCount);
+      comboMult = Math.min(1 + (state.comboCount-1)*0.15, 2.5);
+      pts = Math.round(pts * comboMult);
+    }
+
+    playSound(bonus?'cascade':'harvest');
+    spawnBurst(i, PLANT_TYPES[p.type].color, bonus?22:12, bonus?1.4:0.9, bonus?'spark':'petal');
+  }
+  p.harvesting = true;
+  addPoints(pts);
+  const label = '+'+pts+'✨' + (comboMult>1.05 ? ` x${comboMult.toFixed(1)}!` : '');
+  popupAt(plotEls[i], label, bonus? '#D98A3D' : (comboMult>1.05 ? '#e8879a' : null));
+  plotEls[i].classList.add('harvest-pop');
+  setTimeout(()=>{
+    plots[i] = { type:null, stage:'empty', timer:0, radiant:false, cascadeTimer:0, cascaded:false };
+    renderPlot(i);
+  }, 200);
+  checkQuests();
+  checkAchievements();
+}
+function clearWeed(i){
+  const p = plots[i];
+  if(p.harvesting) return;
+  p.harvesting = true;
+  plotEls[i].classList.add('harvest-pop');
+  addPoints(2);
+  popupAt(plotEls[i], '+2✨');
+  incStat('weedsCleared',1);
+  playSound('weed');
+  setTimeout(()=>{
+    plots[i] = { type:null, stage:'empty', timer:0, radiant:false, cascadeTimer:0, cascaded:false };
+    renderPlot(i);
+  }, 200);
+  checkQuests();
+  checkAchievements();
+}
+function handlePlotClick(i){
+  const p = plots[i];
+  state.cursor = i;
+  if(p.stage==='locked'){ showToast('🔒 Unlock more garden space with the button below'); }
+  else if(p.stage==='empty'){ if(!plantAt(i)) showToast('Select an unlocked seed first 🌱'); }
+  else if(p.stage==='weed'){ clearWeed(i); }
+  else if(p.stage==='bloom' || p.stage==='wilted'){ harvestAt(i, p.radiant); }
+  else { el_shake(i); }
+  renderAllPlots();
+}
+function el_shake(i){
+  const el = plotEls[i];
+  el.style.transition='none';
+  el.style.transform='translateX(-3px)';
+  requestAnimationFrame(()=>{
+    el.style.transition='transform 0.12s ease';
+    el.style.transform='';
+  });
+}
+
+/* ============ CASCADE ============ */
+function checkCascade(i){
+  const p = plots[i];
+  if(p.stage!=='bloom' || p.cascaded) return;
+  const stack=[i], seen=new Set([i]), cluster=[];
+  while(stack.length){
+    const cur = stack.pop();
+    cluster.push(cur);
+    neighbors(cur).forEach(n=>{
+      if(!seen.has(n) && plots[n].stage==='bloom' && plots[n].type===p.type){
+        seen.add(n); stack.push(n);
+      }
+    });
+  }
+  if(cluster.length>=2){
+    cluster.forEach(idx=>{
+      plots[idx].radiant = true;
+      plots[idx].cascaded = true;
+      plots[idx].cascadeTimer = 1.6;
+    });
+    incStat('cascades',1);
+    playSound('cascade');
+    spawnCascadeLinks(cluster, PLANT_TYPES[p.type].color);
+    cluster.forEach(idx=>renderPlot(idx));
+    checkQuests();
+    checkAchievements();
+  }
+}
+
+/* ============ QUESTS ============ */
+function currentQuest(){ return QUESTS[state.questIndex % QUESTS.length]; }
+function renderQuest(){
+  const q = currentQuest();
+  const val = Math.min(q.target, q.get(state.stats));
+  questDescEl.textContent = q.desc;
+  questFillEl.style.width = Math.round(val/q.target*100)+'%';
+  questRewardEl.textContent = `${val}/${q.target} · +${q.reward}✨`;
+}
+function checkQuests(){
+  const q = currentQuest();
+  if(q.get(state.stats) >= q.target){
+    addPoints(q.reward);
+    showToast(`✅ Quest complete: ${q.desc} (+${q.reward}✨)`);
+    playSound('quest');
+    state.questIndex++;
+  }
+  renderQuest();
+}
+
+/* ============ PARTICLES (canvas) ============ */
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+function resizeCanvas(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+let ambientParticles = [];
+let burstParticles = [];
+let linkEffects = [];
+let rainDrops = [];
+
+function initAmbient(){
+  ambientParticles = [];
+  for(let i=0;i<26;i++){
+    ambientParticles.push({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height,
+      vx: (Math.random()-0.5)*10,
+      vy: (Math.random()-0.5)*10,
+      r: 1+Math.random()*2.2,
+      phase: Math.random()*Math.PI*2,
+      speed: 0.5+Math.random()*0.8
+    });
+  }
+}
+initAmbient();
+
+function spawnBurst(plotIndex, colorRGB, count, power, shape){
+  shape = shape || 'circle';
+  const rect = plotEls[plotIndex].getBoundingClientRect();
+  const cx = rect.left + rect.width/2, cy = rect.top + rect.height/2;
+  for(let i=0;i<count;i++){
+    const ang = Math.random()*Math.PI*2;
+    const speed = (30+Math.random()*70)*power;
+    burstParticles.push({
+      x:cx, y:cy, vx:Math.cos(ang)*speed, vy:Math.sin(ang)*speed - 20*power,
+      life: 0.6+Math.random()*0.5, age:0, r:2+Math.random()*3, color:colorRGB, shape
+    });
+  }
+}
+function spawnCascadeLinks(cluster, colorRGB){
+  const pts = cluster.map(i=>{
+    const rect = plotEls[i].getBoundingClientRect();
+    return {x:rect.left+rect.width/2, y:rect.top+rect.height/2};
+  });
+  for(let i=0;i<pts.length;i++){
+    for(let j=i+1;j<pts.length;j++){
+      const dx = pts[i].x-pts[j].x, dy = pts[i].y-pts[j].y;
+      if(Math.sqrt(dx*dx+dy*dy) < 140){
+        linkEffects.push({a:pts[i], b:pts[j], age:0, life:0.9, color:colorRGB});
+      }
+    }
+  }
+  pts.forEach(pt=>{
+    for(let i=0;i<16;i++){
+      const ang = Math.random()*Math.PI*2;
+      const speed = 40+Math.random()*90;
+      burstParticles.push({x:pt.x,y:pt.y,vx:Math.cos(ang)*speed,vy:Math.sin(ang)*speed-30,life:0.7+Math.random()*0.5,age:0,r:2+Math.random()*3.5,color:colorRGB,shape:'spark'});
+    }
+  });
+}
+function drawSpark(x,y,size,rotation,colorRGB,alpha){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(rotation);
+  ctx.beginPath();
+  for(let k=0;k<4;k++){
+    const a0 = (k/4)*Math.PI*2;
+    ctx.lineTo(Math.cos(a0)*size, Math.sin(a0)*size);
+    const a1 = a0 + Math.PI/4;
+    ctx.lineTo(Math.cos(a1)*size*0.35, Math.sin(a1)*size*0.35);
+  }
+  ctx.closePath();
+  ctx.fillStyle = `rgba(${colorRGB},${alpha})`;
+  ctx.fill();
+  ctx.restore();
+}
+function drawPetal(x,y,size,rotation,colorRGB,alpha){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(rotation);
+  ctx.beginPath();
+  ctx.ellipse(0,0,size,size*0.55,0,0,Math.PI*2);
+  ctx.fillStyle = `rgba(${colorRGB},${alpha})`;
+  ctx.fill();
+  ctx.restore();
+}
+
+let lightLevel = 1; // 0 = night, 1 = day
+function renderParticles(dt){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // ambient
+  ambientParticles.forEach(p=>{
+    p.phase += dt*p.speed;
+    p.x += p.vx*dt*0.4 + Math.sin(p.phase)*6*dt;
+    p.y += p.vy*dt*0.4 + Math.cos(p.phase*0.7)*4*dt;
+    if(p.x<-10) p.x = canvas.width+10;
+    if(p.x>canvas.width+10) p.x = -10;
+    if(p.y<-10) p.y = canvas.height+10;
+    if(p.y>canvas.height+10) p.y = -10;
+    const isNight = lightLevel < 0.4;
+    const twilight = state.biome === 'twilight';
+    const glow = isNight || twilight;
+    const alpha = glow ? (0.35+0.35*Math.sin(p.phase*2)) : 0.22;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle = twilight ? `rgba(178,150,255,${alpha})` : (isNight ? `rgba(255,244,180,${alpha})` : `rgba(255,255,255,${alpha})`);
+    if(glow){ ctx.shadowBlur = 8; ctx.shadowColor = twilight ? 'rgba(178,150,255,0.85)' : 'rgba(255,244,180,0.8)'; } else { ctx.shadowBlur = 0; }
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  });
+
+  // rain drops
+  if(rainDrops.length){
+    rainDrops = rainDrops.filter(d=>d.y < canvas.height+20);
+    rainDrops.forEach(d=>{
+      d.y += d.speed*dt;
+      d.x -= d.speed*0.15*dt;
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x-4, d.y+d.len);
+      ctx.strokeStyle = 'rgba(190,210,230,0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    });
+  }
+
+  // link effects (cascade threads)
+  linkEffects = linkEffects.filter(l=>l.age < l.life);
+  linkEffects.forEach(l=>{
+    l.age += dt;
+    const t = 1 - l.age/l.life;
+    ctx.beginPath();
+    ctx.moveTo(l.a.x,l.a.y);
+    ctx.lineTo(l.b.x,l.b.y);
+    ctx.strokeStyle = `rgba(${l.color},${0.55*t})`;
+    ctx.lineWidth = 2.5*t + 0.5;
+    ctx.shadowBlur = 10; ctx.shadowColor = `rgba(${l.color},0.8)`;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  });
+
+  // burst particles
+  burstParticles = burstParticles.filter(p=>p.age < p.life);
+  burstParticles.forEach(p=>{
+    p.age += dt;
+    p.x += p.vx*dt;
+    p.y += p.vy*dt;
+    p.vy += 60*dt;
+    p.vx *= (1-1.5*dt);
+    const t = 1 - p.age/p.life;
+    const size = p.r*t+0.4;
+    const rot = Math.atan2(p.vy,p.vx);
+    if(p.shape==='spark'){ drawSpark(p.x,p.y,size*1.8,rot,p.color,0.9*t); }
+    else if(p.shape==='petal'){ drawPetal(p.x,p.y,size*1.4,rot,p.color,0.85*t); }
+    else{
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,size,0,Math.PI*2);
+      ctx.fillStyle = `rgba(${p.color},${0.85*t})`;
+      ctx.fill();
+    }
+  });
+}
+
+/* ============ DAY/NIGHT ============ */
+function updateSky(){
+  const phase = (state.elapsed % CYCLE_DURATION) / CYCLE_DURATION; // 0..1, 0=noon
+  const light = (Math.cos(phase*Math.PI*2)+1)/2; // 1 at noon, 0 at midnight
+  lightLevel = light;
+
+  const stops = [
+    { p:0.00, top:[191,227,232], bot:[253,246,233] }, // noon
+    { p:0.22, top:[255,176,140], bot:[255,214,168] }, // dusk (warm)
+    { p:0.50, top:[24,20,58],    bot:[58,40,90]    }, // midnight
+    { p:0.78, top:[255,190,150], bot:[255,222,190] }, // dawn (warm)
+    { p:1.00, top:[191,227,232], bot:[253,246,233] }  // noon again
+  ];
+  function lerp(a,b,t){ return a.map((v,i)=> Math.round(v + (b[i]-v)*t)); }
+  let a = stops[0], b = stops[1];
+  for(let i=0;i<stops.length-1;i++){ if(phase>=stops[i].p && phase<=stops[i+1].p){ a=stops[i]; b=stops[i+1]; break; } }
+  const t = (phase-a.p)/(b.p-a.p || 1);
+  const top = lerp(a.top, b.top, t);
+  const bot = lerp(a.bot, b.bot, t);
+  skyEl.style.background = `linear-gradient(180deg, rgb(${top.join(',')}) 0%, rgb(${bot.join(',')}) 100%)`;
+  dayIconEl.textContent = light>0.5 ? '☀️' : '🌙';
+  const newDay = Math.floor(state.elapsed/CYCLE_DURATION)+1;
+  if(newDay !== state.day){
+    state.day = newDay;
+    dayEl.textContent = state.day;
+    showToast(`🌅 Day ${state.day} begins`);
+    checkQuests();
+    checkAchievements();
+  }
+}
+
+/* ============ GROWTH LOOP ============ */
+let weedSpawnTimer = 6;
+function stepGrowth(dt){
+  for(let i=0;i<TOTAL;i++){
+    const p = plots[i];
+    if(p.stage==='seed' || p.stage==='sprout' || p.stage==='bud'){
+      let speed = 1;
+      const pt = PLANT_TYPES[p.type];
+      if(pt && pt.nightBonus && lightLevel < 0.4) speed *= 1.6;
+      if(pt && pt.dayBonus && lightLevel > 0.65) speed *= 1.6;
+      if(state.rainActive){
+        speed *= 1.8;
+        if(pt && pt.rainBonus) speed *= 1.3;
+      }
+      p.timer += dt*speed;
+      const g = PLANT_TYPES[p.type].growth;
+      const idxStage = p.stage==='seed'?0:(p.stage==='sprout'?1:2);
+      if(p.timer >= g[idxStage]){
+        p.timer = 0;
+        if(p.stage==='seed'){ p.stage='sprout'; playSound('grow'); }
+        else if(p.stage==='sprout'){ p.stage='bud'; playSound('grow'); }
+        else if(p.stage==='bud'){ p.stage='bloom'; playSound('bloom'); spawnBurst(i, PLANT_TYPES[p.type].color, 14, 1, 'petal'); }
+        renderPlot(i);
+        if(p.stage==='bloom') checkCascade(i);
+      }
+    } else if(p.stage==='bloom'){
+      if(p.radiant){
+        p.cascadeTimer -= dt;
+        if(p.cascadeTimer <= 0){ harvestAt(i, true); }
+      } else {
+        p.timer += dt;
+        if(p.timer >= WILT_TIME){ p.stage='wilted'; p.timer=0; renderPlot(i); }
+      }
+    } else if(p.stage==='wilted'){
+      p.timer += dt;
+      if(p.timer >= WILT_CLEAR_TIME){ harvestAt(i,false); }
+    }
+  }
+
+  // weed spawning
+  weedSpawnTimer -= dt;
+  if(weedSpawnTimer <= 0){
+    weedSpawnTimer = 7 + Math.random()*6;
+    const weedCount = plots.filter(p=>p.stage==='weed').length;
+    if(weedCount < MAX_WEEDS){
+      const emptyIdx = [];
+      for(let i=0;i<TOTAL;i++) if(plots[i].stage==='empty') emptyIdx.push(i);
+      if(emptyIdx.length>0){
+        const pick = emptyIdx[Math.floor(Math.random()*emptyIdx.length)];
+        plots[pick] = { type:null, stage:'weed', timer:0, radiant:false, cascadeTimer:0, cascaded:false };
+        renderPlot(pick);
+      }
+    }
+  }
+
+  // sun ray cooldown
+  if(state.sunRayCooldown > 0){
+    state.sunRayCooldown -= dt;
+    if(state.sunRayCooldown <= 0){ state.sunRayCooldown = 0; }
+    updatePoints();
+  }
+}
+
+/* ============ WEATHER: RAIN ============ */
+function stepWeather(dt){
+  if(state.rainActive){
+    state.rainRemain -= dt;
+    if(Math.random() < dt*10){
+      rainDrops.push({ x: Math.random()*canvas.width, y: -10, len: 10+Math.random()*10, speed: 320+Math.random()*140 });
+    }
+    if(state.rainRemain <= 0){
+      state.rainActive = false;
+      skyEl.classList.remove('raining');
+      state.rainTimer = 90 + Math.random()*70;
+    }
+  } else {
+    state.rainTimer -= dt;
+    if(state.rainTimer <= 0){
+      state.rainActive = true;
+      state.rainRemain = 8 + Math.random()*5;
+      skyEl.classList.add('raining');
+      showToast('🌧️ Rain shower! Everything is growing faster');
+      incStat('rainEvents',1);
+      checkAchievements();
+    }
+  }
+}
+
+/* ============ SHOOTING STAR ============ */
+let starEl = null;
+function stepStar(dt){
+  if(starEl) return; // one at a time
+  state.starTimer -= dt;
+  if(state.starTimer <= 0){
+    state.starTimer = 45 + Math.random()*45;
+    if(lightLevel < 0.35) spawnShootingStar();
+  }
+}
+function spawnShootingStar(){
+  const startX = canvas.width*0.1 + Math.random()*canvas.width*0.3;
+  const endX = startX + canvas.width*0.35 + Math.random()*canvas.width*0.15;
+  const startY = 95 + Math.random()*90;
+  const endY = startY + 100 + Math.random()*80;
+  const el = document.createElement('div');
+  el.className = 'shooting-star';
+  el.innerHTML = STAR_SVG_SMALL;
+  el.style.left = startX + 'px';
+  el.style.top = startY + 'px';
+  document.body.appendChild(el);
+  starEl = el;
+  let caught = false;
+  el.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    if(caught) return;
+    caught = true;
+    ensureAudio();
+    addPoints(30);
+    incStat('starsClicked',1);
+    showToast('⭐ Caught a shooting star! +30✨');
+    playSound('star');
+    const rect = el.getBoundingClientRect();
+    for(let i=0;i<18;i++){
+      const ang = Math.random()*Math.PI*2, spd = 60+Math.random()*90;
+      burstParticles.push({x:rect.left+13,y:rect.top+13,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,life:0.7,age:0,r:2+Math.random()*3,color:'255,244,180',shape:'spark'});
+    }
+    checkAchievements();
+    el.remove();
+    starEl = null;
+  });
+  requestAnimationFrame(()=>{
+    el.style.left = endX + 'px';
+    el.style.top = endY + 'px';
+  });
+  setTimeout(()=>{ if(starEl===el){ el.remove(); starEl = null; } }, 2400);
+}
+
+/* ============ GARDEN EXPANSION ============ */
+expandBtn.addEventListener('click', ()=>{
+  ensureAudio();
+  if(state.gardenRows >= ROWS) return;
+  const cost = EXPAND_COSTS[state.gardenRows - START_ROWS];
+  if(state.points < cost){ showToast(`Need ${cost - state.points} more ✨ to expand`); playSound('error'); return; }
+  state.points -= cost;
+  const rowToUnlock = state.gardenRows;
+  for(let c=0;c<COLS;c++){
+    const idx = rcIdx(rowToUnlock, c);
+    plots[idx] = { type:null, stage:'empty', timer:0, radiant:false, cascadeTimer:0, cascaded:false };
+    renderPlot(idx);
+  }
+  state.gardenRows++;
+  showToast('🌱 Your garden grows! New row unlocked');
+  playSound('quest');
+  updatePoints();
+  checkAchievements();
+});
+
+/* ============ SUN RAY BOOSTER ============ */
+sunRayBtn.addEventListener('click', ()=>{
+  ensureAudio();
+  if(state.points < 15 || state.sunRayCooldown > 0) return;
+  state.points -= 15;
+  state.sunRayCooldown = 18;
+  for(let i=0;i<TOTAL;i++){
+    const p = plots[i];
+    if(p.stage==='seed'||p.stage==='sprout'||p.stage==='bud') p.timer += 3;
+  }
+  showToast('☀️ Sun Ray! Growth accelerated');
+  playSound('quest');
+  // flash effect
+  for(let i=0;i<TOTAL;i++){
+    if(plots[i].stage!=='empty') spawnBurst(i, '242,166,90', 4, 0.4);
+  }
+  updatePoints();
+});
+
+/* ============ KEYBOARD ============ */
+window.addEventListener('keydown', (e)=>{
+  if(document.getElementById('app').classList.contains('hidden')) return;
+  ensureAudio();
+  const {r,c} = idxRC(state.cursor);
+  if(e.key==='ArrowUp'){ state.cursor = rcIdx(Math.max(0,r-1),c); renderAllPlots(); e.preventDefault(); }
+  else if(e.key==='ArrowDown'){ state.cursor = rcIdx(Math.min(ROWS-1,r+1),c); renderAllPlots(); e.preventDefault(); }
+  else if(e.key==='ArrowLeft'){ state.cursor = rcIdx(r,Math.max(0,c-1)); renderAllPlots(); e.preventDefault(); }
+  else if(e.key==='ArrowRight'){ state.cursor = rcIdx(r,Math.min(COLS-1,c+1)); renderAllPlots(); e.preventDefault(); }
+  else if(e.key==='Enter' || e.key===' '){ handlePlotClick(state.cursor); e.preventDefault(); }
+  else if(['1','2','3','4','5','6'].includes(e.key)){
+    const key = SEED_ORDER[parseInt(e.key)-1];
+    if(key) selectOrUnlockSeed(key);
+  }
+  else if(e.key==='h' || e.key==='H'){
+    for(let i=0;i<TOTAL;i++){ const p=plots[i]; if(p.stage==='bloom'||p.stage==='wilted') harvestAt(i,p.radiant); }
+    renderAllPlots();
+  }
+});
+
+/* ============ MUTE ============ */
+muteBtn.addEventListener('click', ()=>{
+  state.muted = !state.muted;
+  muteBtn.textContent = state.muted ? '🔇' : '🔊';
+});
+
+/* ============ BIOME TOGGLE ============ */
+biomeBtn.addEventListener('click', ()=>{
+  ensureAudio();
+  state.biome = state.biome === 'meadow' ? 'twilight' : 'meadow';
+  document.body.classList.toggle('biome-twilight', state.biome === 'twilight');
+  biomeBtn.textContent = state.biome === 'twilight' ? '🌾' : '🌌';
+  playSound('quest');
+  showToast(state.biome === 'twilight' ? '🌌 Welcome to the Twilight Biome' : '🌾 Back to the Meadow');
+});
+
+/* ============ MAIN LOOP ============ */
+let lastTime = null;
+function loop(ts){
+  if(lastTime===null) lastTime = ts;
+  let dt = (ts - lastTime)/1000;
+  dt = Math.min(dt, 0.1);
+  lastTime = ts;
+
+  if(state.started){
+    state.elapsed += dt;
+    updateSky();
+    stepGrowth(dt);
+    stepWeather(dt);
+    stepStar(dt);
+  }
+  renderParticles(dt);
+
+  requestAnimationFrame(loop);
+}
+
+/* ============ INIT ============ */
+function seedStarterPlots(){
+  // pre-plant a couple of budding sunflowers so the player sees blooms + a cascade quickly
+  const starters = [ {i: rcIdx(1,2), stage:'bud'}, {i: rcIdx(1,3), stage:'bud'}, {i: rcIdx(2,1), stage:'sprout'} ];
+  starters.forEach(s=>{
+    plots[s.i] = { type:'sunflower', stage:s.stage, timer: s.stage==='bud'?1.5:0.5, radiant:false, cascadeTimer:0, cascaded:false };
+  });
+}
+
+function lockUnexpandedRows(){
+  for(let r=START_ROWS; r<ROWS; r++){
+    for(let c=0;c<COLS;c++){
+      const idx = rcIdx(r,c);
+      plots[idx] = { type:null, stage:'locked', timer:0, radiant:false, cascadeTimer:0, cascaded:false };
+    }
+  }
+}
+
+function init(){
+  lockUnexpandedRows();
+  seedStarterPlots();
+  renderAllPlots();
+  renderSeedButtons();
+  renderQuest();
+  renderAchievements();
+  updateRank();
+  updatePoints();
+  requestAnimationFrame(loop);
+}
+
+document.getElementById('startBtn').addEventListener('click', ()=>{
+  ensureAudio();
+  playSound('plant');
+  document.getElementById('intro').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  state.started = true;
+});
+
+init();
+
+})();
+</script>
+</body>
+</html>
